@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>slx 的生日小站｜2005-08-28</title>
+  <meta name="color-scheme" content="light dark" />
+  <style>
+    :root{
+      --bg: #0f1226;
+      --fg: #f6f7ff;
+      --muted: #b9bde6;
+      --card:#1a1e3a;
+      --accent:#8a7bff;
+      --accent2:#ff79c6;
+      --ok:#4ade80;
+      --danger:#ff6b6b;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+      "PingFang TC","Noto Sans CJK TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+      color:var(--fg); background:
+      radial-gradient(1200px 600px at 10% -10%, #1f2350 0%, transparent 60%),
+      radial-gradient(1000px 500px at 110% 10%, #2f175a 0%, transparent 60%),
+      radial-gradient(800px 800px at 50% 120%, #1c3b5a 0%, transparent 55%),
+      var(--bg);
+    }
+    header{
+      padding:36px 20px 10px; text-align:center; position:relative;
+    }
+    .badge{
+      display:inline-block; padding:6px 12px; border-radius:999px;
+      background:linear-gradient(90deg,var(--accent),var(--accent2));
+      color:white; font-weight:700; letter-spacing:.5px; box-shadow:var(--shadow);
+    }
+    h1{margin:14px 0 8px; font-size: clamp(26px, 5vw, 40px);}
+    .subtitle{color:var(--muted); font-size:14px}
+    main{padding:20px; max-width:1050px; margin:0 auto 60px; display:grid; gap:20px}
+    .grid{display:grid; grid-template-columns: 1.2fr .8fr; gap:20px}
+    @media (max-width: 980px){ .grid{grid-template-columns: 1fr} }
+    .card{
+      background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08);
+      border-radius:var(--radius); box-shadow:var(--shadow); backdrop-filter: blur(8px);
+    }
+    .card h2{
+      margin:0; padding:18px 20px; font-size:18px; border-bottom:1px solid rgba(255,255,255,.07);
+      display:flex; align-items:center; gap:10px
+    }
+    .section-body{padding:18px 20px}
+    .meta{display:flex; flex-wrap:wrap; gap:12px; color:var(--muted); font-size:14px}
+    .chip{
+      padding:6px 10px; border-radius:999px; background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.1);
+    }
+    /* 願望區 */
+    .wish-box{display:grid; gap:10px}
+    textarea{
+      width:100%; min-height:100px; resize:vertical; border-radius:12px; padding:12px 14px;
+      background:#0e1025; color:var(--fg); border:1px solid rgba(255,255,255,.12);
+      outline:none; box-shadow:inset 0 0 0 1px transparent; transition:.2s;
+    }
+    textarea:focus{box-shadow:inset 0 0 0 1px var(--accent)}
+    .row{display:flex; gap:10px; flex-wrap:wrap}
+    input[type="text"]{
+      flex:1; min-width:180px; padding:10px 12px; border-radius:12px;
+      background:#0e1025; color:var(--fg); border:1px solid rgba(255,255,255,.12);
+      outline:none;
+    }
+    button{
+      padding:10px 14px; border-radius:12px; border:0; cursor:pointer; font-weight:700;
+      background:linear-gradient(90deg,var(--accent),var(--accent2)); color:white;
+      box-shadow:var(--shadow); transition: transform .06s ease, filter .2s ease;
+    }
+    button:active{transform: translateY(1px) scale(.995)}
+    button.ghost{
+      background:transparent; color:var(--muted); border:1px dashed rgba(255,255,255,.2)
+    }
+    .wish-list{display:grid; gap:10px; margin-top:10px}
+    .wish{
+      display:flex; gap:12px; align-items:flex-start; background:rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.08); padding:12px; border-radius:14px
+    }
+    .wish .content{white-space:pre-wrap; flex:1}
+    .wish time{font-size:12px; color:var(--muted)}
+    .wish .actions{display:flex; gap:8px}
+    .btn-danger{background:var(--danger)}
+    .btn-ok{background:var(--ok); color:#0b1323}
+    /* 歷史事件 */
+    .list{display:grid; gap:10px; margin:10px 0 0}
+    .list li{line-height:1.6}
+    .source{
+      font-size:12px; color:var(--muted); margin-top:8px
+    }
+    .loader{
+      display:inline-block; width:18px; height:18px; border:2px solid rgba(255,255,255,.25);
+      border-top-color: white; border-radius:50%; animation:spin 1s linear infinite; vertical-align:-3px
+    }
+    @keyframes spin{to{transform:rotate(1turn)}}
+    footer{padding:10px 20px 50px; text-align:center; color:var(--muted); font-size:12px}
+    /* 彩帶 */
+    .confetti{position:fixed; inset:0; pointer-events:none; z-index:10}
+  </style>
+</head>
+<body>
+  <canvas class="confetti" id="confetti"></canvas>
+
+  <header>
+    <span class="badge">🎂 Happy Birthday</span>
+    <h1>致 <span style="color:var(--accent2);">slx</span> 的專屬生日網頁</h1>
+    <div class="subtitle" id="ageLine">正在計算年齡…</div>
+  </header>
+
+  <main>
+    <div class="grid">
+      <!-- 左：願望牆 + 日期資訊 -->
+      <section class="card">
+        <h2>💭 願望牆 <span style="font-size:12px;color:var(--muted);font-weight:500">（保存在你的瀏覽器本地）</span></h2>
+        <div class="section-body">
+          <div class="meta" style="margin-bottom:12px">
+            <span class="chip">生日（公曆）：<strong>2005-08-28</strong></span>
+            <span class="chip">生日（農曆）：<strong id="lunarBadge">計算中…</strong></span>
+          </div>
+
+          <div class="wish-box">
+            <textarea id="wishText" placeholder="寫下此刻的心願吧…（僅保存在你自己的裝置）"></textarea>
+            <div class="row">
+              <input id="wishTag" type="text" placeholder="可選：給願望加個小標籤（如：學業、旅遊、健康）">
+              <button id="addWish">+ 新增願望</button>
+              <button id="clearAll" class="ghost">清空全部</button>
+            </div>
+            <div id="wishList" class="wish-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右：歷史上的今天（公曆 / 農曆） -->
+      <section class="card">
+        <h2>📜 歷史上的這一天</h2>
+        <div class="section-body">
+          <div class="meta">
+            <span class="chip">來源：萌娘百科（MediaWiki API）</span>
+            <span class="chip">顯示：精選前若干條目</span>
+          </div>
+
+          <div class="card" style="margin-top:12px">
+            <h2>🗓️ 公曆 8 月 28 日</h2>
+            <div class="section-body" id="solarBox">
+              <span class="loader"></span> 正在讀取萌娘百科內容…
+              <ul class="list" id="solarList" hidden></ul>
+              <div class="source" id="solarSrc" hidden></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:12px">
+            <h2>🌙 農曆 <span id="lunarTitleInline">--</span></h2>
+            <div class="section-body" id="lunarBox">
+              <span class="loader"></span> 正在嘗試從萌娘百科讀取對應農曆條目…
+              <ul class="list" id="lunarList" hidden></ul>
+              <div class="source" id="lunarSrc" hidden></div>
+              <div id="lunarFallback" class="source" hidden>若未找到農曆專條，已顯示公曆內容作為參考。</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 下面再放一個祝福卡片 -->
+    <section class="card">
+      <h2>💌 一句話</h2>
+      <div class="section-body">
+        願你永遠被溫柔以待，所有願望都有人偷偷在實現。
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    © 專屬於 slx · 資料僅儲存在你的瀏覽器,不會涉及隱私信息（localStorage）
+  </footer>
+
+  <script>
+    // === 基本資料 ===
+    const BIRTH_GREGORIAN = { y: 2005, m: 8, d: 28 }; // 公曆生日
+    const STORAGE_KEY = "slx_wishes_v1";
+
+    // === 迷你農曆換算（1900-2100）===
+    // 來源：常見開源實現的縮減版（資料表法），僅為前端展示用
+    // lunarInfo 每年信息：0xYYYY 格式，位數含潤月與大小月信息
+    const lunarInfo = [
+      0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,
+      0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,
+      0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,
+      0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,
+      0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,
+      0x06ca0,0x0b550,0x15355,0x04da0,0x0a5b0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0,
+      0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,
+      0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b6a0,0x195a6,
+      0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,
+      0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x055c0,0x0ab60,0x096d5,0x092e0,
+      0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,
+      0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,
+      0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,
+      0x05aa0,0x076a3,0x096d0,0x04bd7,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,
+      0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,
+      0x14b63
+    ]; // 1900-2049（覆蓋2005年足夠）
+    function lYearDays(y){
+      let i, sum=348; const info=lunarInfo[y-1900];
+      for(i=0x8000;i>0x8;i>>=1) sum += (info & i)?1:0;
+      return sum + leapDays(y);
+    }
+    function leapMonth(y){ return lunarInfo[y-1900] & 0xf; }
+    function leapDays(y){ if(leapMonth(y)) return (lunarInfo[y-1900] & 0x10000)?30:29; return 0; }
+    function monthDays(y,m){ return (lunarInfo[y-1900] & (0x10000>>m))?30:29; }
+    function solarToLunar(y,m,d){
+      // 以 1900-01-31 為農曆 1900 正月初一
+      let base=new Date(1900,0,31), obj=new Date(y,m-1,d);
+      let offset = Math.floor((obj - base)/86400000);
+      let i=1900, temp=0;
+      for(; i<2050 && offset>0; i++){
+        temp = lYearDays(i);
+        offset -= temp;
+      }
+      if(offset<0){ offset+=temp; i--; }
+      let lunarY=i, leap=leapMonth(i), isLeap=false;
+      let j=1;
+      for(; j<=12 && offset>0; j++){
+        temp = monthDays(lunarY, j);
+        if(leap && j==(leap+1) && !isLeap){ --j; temp=leapDays(lunarY); isLeap=true; }
+        else if(isLeap && j==(leap+1)){ isLeap=false; }
+        offset -= temp;
+      }
+      if(offset===0 && leap && j==leap+1 && !isLeap){ isLeap=true; j--; }
+      if(offset<0){ offset+=temp; j--; }
+      const lunarM=j, lunarD=offset+1;
+      return {y:lunarY, m:lunarM, d:lunarD, leap:isLeap, leapMonth:leap};
+    }
+    const cnMonth = ["","正","二","三","四","五","六","七","八","九","十","冬","臘"];
+    const cnDay = d=>{
+      const n1 = ["","十","二十","三十"], n2=["","一","二","三","四","五","六","七","八","九","十"];
+      if(d===10) return "初十";
+      if(d<10) return "初"+n2[d];
+      if(d===20) return "二十";
+      if(d===30) return "三十";
+      return n1[Math.floor(d/10)] + n2[d%10];
+    };
+
+    // === 年齡行 ===
+    function renderAgeLine(){
+      const now=new Date();
+      const b=new Date(BIRTH_GREGORIAN.y, BIRTH_GREGORIAN.m-1, BIRTH_GREGORIAN.d);
+      let age=now.getFullYear()-b.getFullYear();
+      const mDiff=now.getMonth()-b.getMonth();
+      const dDiff=now.getDate()-b.getDate();
+      if(mDiff<0 || (mDiff===0 && dDiff<0)) age--;
+      const days = Math.floor((now - b)/86400000);
+      document.getElementById('ageLine').textContent =
+        `slx 出生於 ${BIRTH_GREGORIAN.y} 年 8 月 28 日（星期${"日一二三四五六"[b.getDay()]}），至今約 ${age} 歲、${days.toLocaleString()} 天。`;
+    }
+
+    // === 顯示農曆生日 ===
+    const lunar = solarToLunar(BIRTH_GREGORIAN.y, BIRTH_GREGORIAN.m, BIRTH_GREGORIAN.d);
+    const lunarStr = `${lunar.leap?"潤":""}${cnMonth[lunar.m]}月${cnDay(lunar.d)}（${lunar.y}年）`;
+    document.addEventListener('DOMContentLoaded', ()=>{
+      document.getElementById('lunarBadge').textContent = lunarStr;
+      document.getElementById('lunarTitleInline').textContent = `${lunar.leap?"潤":""}${cnMonth[lunar.m]}月${cnDay(lunar.d)}`;
+      renderAgeLine();
+      startConfetti();
+      loadSolarEvents();
+      loadLunarEvents();
+      renderWishes();
+    });
+
+    // === 願望牆（localStorage）===
+    function loadWishes(){
+      try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]"); }catch{ return []; }
+    }
+    function saveWishes(list){ localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
+    function renderWishes(){
+      const box=document.getElementById('wishList'); box.innerHTML="";
+      const items=loadWishes();
+      if(!items.length){
+        box.innerHTML = `<div class="source">還沒有願望～寫一條吧！</div>`;
+        return;
+      }
+      items.sort((a,b)=>b.id-a.id);
+      for(const it of items){
+        const div=document.createElement('div'); div.className='wish';
+        div.innerHTML = `
+          <div style="width:8px; height:8px; border-radius:50%; margin-top:8px; background:linear-gradient(90deg,var(--accent),var(--accent2));"></div>
+          <div class="content">
+            ${escapeHTML(it.text)}
+            <div style="margin-top:6px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+              ${it.tag?`<span class="chip">#${escapeHTML(it.tag)}</span>`:""}
+              <time>${new Date(it.id).toLocaleString()}</time>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn-danger" data-del="${it.id}">刪除</button>
+          </div>`;
+        box.appendChild(div);
+      }
+      box.querySelectorAll('button[data-del]').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+          const id=+btn.getAttribute('data-del');
+          const after=loadWishes().filter(x=>x.id!==id);
+          saveWishes(after); renderWishes();
+        });
+      });
+    }
+    function escapeHTML(s){ return s.replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+
+    document.getElementById('addWish').addEventListener('click', ()=>{
+      const text = document.getElementById('wishText').value.trim();
+      const tag  = document.getElementById('wishTag').value.trim();
+      if(!text){ alert('寫點什麼再保存吧～'); return; }
+      const list=loadWishes();
+      list.push({id: Date.now(), text, tag});
+      saveWishes(list);
+      document.getElementById('wishText').value="";
+      document.getElementById('wishTag').value="";
+      renderWishes();
+      burstConfetti(20);
+    });
+    document.getElementById('clearAll').addEventListener('click', ()=>{
+      if(confirm('確定要清空全部願望嗎？（僅影響本裝置本瀏覽器）')){
+        saveWishes([]); renderWishes();
+      }
+    });
+
+    // === 從萌娘百科讀取「8月28日」===
+    async function loadSolarEvents(){
+      const title = encodeURIComponent('8月28日');
+      const url = `https://zh.moegirl.org.cn/api.php?action=parse&page=${title}&prop=text&format=json&origin=*`;
+      try{
+        const r=await fetch(url); const j=await r.json();
+        const html=j.parse?.text?.['*'] || "";
+        const doc=new DOMParser().parseFromString(html,'text/html');
+        // 嘗試抓取條目中的列表
+        const items = [...doc.querySelectorAll('.mw-parser-output > ul li')].slice(0,12);
+        if(items.length){
+          const ul=document.getElementById('solarList');
+          ul.innerHTML = items.map(li=> `<li>${li.innerHTML}</li>`).join('');
+          ul.hidden=false;
+          document.getElementById('solarSrc').innerHTML = `源頁：<a target="_blank" rel="noopener" href="https://zh.moegirl.org.cn/8%E6%9C%8828%E6%97%A5">萌娘百科·8月28日</a>`;
+          document.getElementById('solarSrc').hidden=false;
+          document.querySelector('#solarBox .loader')?.remove();
+        }else{
+          throw new Error('未找到列表內容');
+        }
+      }catch(e){
+        document.querySelector('#solarBox .loader')?.remove();
+        document.getElementById('solarBox').insertAdjacentHTML('beforeend',
+          `<div class="source">讀取失敗：${e.message || e}</div>`);
+      }
+    }
+
+    // === 嘗試讀取對應農曆條目（若站內無對應，顯示備註）===
+    async function loadLunarEvents(){
+      // 嘗試多種標題：農曆X月X / 农历X月X / 農曆八月十三這種
+      const lunarTitleA = `农历${cnMonth[lunar.m]}月${cnDay(lunar.d)}`;
+      const lunarTitleB = `農曆${cnMonth[lunar.m]}月${cnDay(lunar.d)}`;
+      const candidates=[lunarTitleA, lunarTitleB];
+      for(const t of candidates){
+        const ok = await tryFetchMoegirl(t);
+        if(ok) return;
+      }
+      // 如果都不行，提示備註
+      document.querySelector('#lunarBox .loader')?.remove();
+      document.getElementById('lunarFallback').hidden=false;
+    }
+
+    async function tryFetchMoegirl(title){
+      const url = `https://zh.moegirl.org.cn/api.php?action=parse&page=${encodeURIComponent(title)}&prop=text&format=json&origin=*`;
+      try{
+        const r=await fetch(url); const j=await r.json();
+        if(!j.parse) return false;
+        const html=j.parse.text['*'];
+        const doc=new DOMParser().parseFromString(html,'text/html');
+        const items = [...doc.querySelectorAll('.mw-parser-output > ul li')].slice(0,12);
+        if(!items.length) return false;
+        const ul=document.getElementById('lunarList');
+        ul.innerHTML = items.map(li=> `<li>${li.innerHTML}</li>`).join('');
+        ul.hidden=false;
+        const src=document.getElementById('lunarSrc');
+        src.innerHTML = `源頁：<a target="_blank" rel="noopener" href="https://zh.moegirl.org.cn/${encodeURIComponent(title)}">萌娘百科·${title}</a>`;
+        src.hidden=false;
+        document.querySelector('#lunarBox .loader')?.remove();
+        return true;
+      }catch(e){
+        return false;
+      }
+    }
+
+    // === 優雅的小彩帶 ===
+    function startConfetti(){
+      const cvs=document.getElementById('confetti'), ctx=cvs.getContext('2d');
+      const DPR=window.devicePixelRatio||1; let W,H;
+      function resize(){ W=window.innerWidth; H=window.innerHeight; cvs.width=W*DPR; cvs.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0);}
+      resize(); window.addEventListener('resize',resize);
+      const parts=Array.from({length: 100},()=> spawn());
+
+      function spawn(){
+        return {
+          x: Math.random()*W, y: Math.random()*-H,
+          r: 4+Math.random()*6, vy: 1+Math.random()*3, vx:(Math.random()-0.5)*1.2,
+          rot: Math.random()*Math.PI, vr:(Math.random()-0.5)*0.2,
+          a: .7+Math.random()*0.3
+        }
+      }
+      function draw(){
+        ctx.clearRect(0,0,W,H);
+        for(const p of parts){
+          p.vy += 0.02; p.y+=p.vy; p.x+=p.vx; p.rot+=p.vr;
+          if(p.y>H+20) Object.assign(p, spawn(), { y: -20 - Math.random()*H });
+          ctx.save();
+          ctx.translate(p.x,p.y);
+          ctx.rotate(p.rot);
+          const g=ctx.createLinearGradient(-p.r,-p.r,p.r,p.r);
+          g.addColorStop(0,"#8a7bff"); g.addColorStop(1,"#ff79c6");
+          ctx.globalAlpha=p.a;
+          ctx.fillStyle=g;
+          ctx.fillRect(-p.r,-p.r,p.r*2,p.r*2);
+          ctx.restore();
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+
+      // 小爆炸
+      window.burstConfetti = (n=16)=>{
+        for(let i=0;i<n;i++){
+          parts[i] = Object.assign(parts[i]||{}, {
+            x: W/2 + (Math.random()-0.5)*120,
+            y: H/3 + (Math.random()-0.5)*80,
+            vy: -3 - Math.random()*2,
+            vx: (Math.random()-0.5)*4,
+            vr: (Math.random()-0.5)*0.6
+          });
+        }
+      }
+    }
+  </script>
+</body>
+</html>
